@@ -25,17 +25,13 @@ const Page: React.FC = () => {
           <div className="font-bold md:w-1/6 md:shrink-0 md:text-center">
             名 前
           </div>
-          <div className="md:min-w-0 md:flex-1">
-            寝屋川 タヌキ (Tanuki Neyagawa)
-          </div>
+          <div className="md:min-w-0 md:flex-1">れん (Ren)</div>
         </div>
         <div className="md:flex md:justify-center md:gap-x-4">
           <div className="font-bold md:w-1/6 md:shrink-0 md:text-center">
             連絡先
           </div>
-          <div className="md:min-w-0 md:flex-1">
-            tanuki.neyagawa@example.com
-          </div>
+          <div className="md:min-w-0 md:flex-1">GitHub: renk0n</div>
         </div>
         <div className="md:flex md:justify-center md:gap-x-4">
           <div className="font-bold md:w-1/6 md:shrink-0 md:text-center">
@@ -43,12 +39,12 @@ const Page: React.FC = () => {
           </div>
           <div className="md:min-w-0 md:flex-1">
             <a
-              href="https://google.com"
+              href="https://github.com/renk0n"
               className="mr-1 text-blue-500 underline"
             >
-              タヌキ&apos;s Portfolio
+              renk0n の GitHub
             </a>
-            (GitHub Pages)
+            (GitHub)
           </div>
         </div>
         <div className="md:flex md:justify-center md:gap-x-4">
