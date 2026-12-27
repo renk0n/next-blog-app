@@ -11,6 +11,7 @@ import {
   faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import { useApiData } from "@/app/_hooks/useApiData";
+import { useAuth } from "@/app/_hooks/useAuth";
 import type { Category } from "@/app/_types/Category";
 import type { PostDetail } from "@/app/_types/PostApi";
 import type { PostFormValues } from "@/app/_lib/postSchema";
@@ -23,6 +24,8 @@ import Loading from "@/app/_components/Loading";
 
 // 投稿記事の編集・削除 /admin/posts/[id]
 const Page: React.FC = () => {
+  // 管理用 API に送るアクセストークン (ログイン時に Supabase が発行した JWT)
+  const { token } = useAuth();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const postResult = useApiData<PostDetail>(
@@ -46,6 +49,7 @@ const Page: React.FC = () => {
       const updated = await requestApi<{ title: string; updatedAt: string }>(
         apiUrl,
         { method: "PUT", body: JSON.stringify(values) },
+        token,
       );
       setUpdatedAt(updated.updatedAt);
       toast.success(`「${updated.title}」を保存しました`, {
@@ -65,7 +69,7 @@ const Page: React.FC = () => {
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await requestApi(apiUrl, { method: "DELETE" });
+      await requestApi(apiUrl, { method: "DELETE" }, token);
       toast.success(`「${post?.title}」を削除しました`);
       router.replace("/admin/posts");
     } catch (err) {

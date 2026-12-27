@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import type { Post } from "@/generated/prisma/client";
@@ -17,6 +18,10 @@ const isNotFoundError = (error: unknown): boolean =>
 
 // [PUT] /api/admin/posts/[id] 投稿記事の内容を更新
 export const PUT = async (req: NextRequest, routeParams: RouteParams) => {
+  // ログイン済みのユーザ (管理者) からのリクエストか確認
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   const { id } = await routeParams.params;
   try {
     // リクエストボディをフロントエンドと同じ zod スキーマで検証
@@ -73,6 +78,10 @@ export const PUT = async (req: NextRequest, routeParams: RouteParams) => {
 
 // [DELETE] /api/admin/posts/[id] 投稿記事を削除
 export const DELETE = async (req: NextRequest, routeParams: RouteParams) => {
+  // ログイン済みのユーザ (管理者) からのリクエストか確認
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   const { id } = await routeParams.params;
   try {
     // 中間テーブル (PostCategory) のレコードは onDelete: Cascade で一緒に削除される

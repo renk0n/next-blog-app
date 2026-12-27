@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { NextResponse, NextRequest } from "next/server";
 import type { Post } from "@/generated/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
@@ -6,6 +7,10 @@ import { postSchema } from "@/app/_lib/postSchema";
 
 // [POST] /api/admin/posts 投稿記事を追加
 export const POST = async (req: NextRequest) => {
+  // ログイン済みのユーザ (管理者) からのリクエストか確認
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     // リクエストボディをフロントエンドと同じ zod スキーマで検証
     const parsed = postSchema.safeParse(await req.json());

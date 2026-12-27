@@ -10,6 +10,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts", // 追記
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: process.env["DIRECT_URL"], // Prisma CLI は Session pooler (5432) に接続
   },
 });

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import { useApiData } from "@/app/_hooks/useApiData";
+import { useAuth } from "@/app/_hooks/useAuth";
 import type { Category } from "@/app/_types/Category";
 import type { PostFormValues } from "@/app/_lib/postSchema";
 import { requestApi, toErrorMessage } from "@/app/_lib/apiClient";
@@ -15,6 +16,8 @@ import Loading from "@/app/_components/Loading";
 
 // 投稿記事の新規作成 /admin/posts/new
 const Page: React.FC = () => {
+  // 管理用 API に送るアクセストークン (ログイン時に Supabase が発行した JWT)
+  const { token } = useAuth();
   const router = useRouter();
   const categoriesResult = useApiData<Category[]>("/api/categories");
 
@@ -23,6 +26,7 @@ const Page: React.FC = () => {
       const post = await requestApi<{ id: string; title: string }>(
         "/api/admin/posts",
         { method: "POST", body: JSON.stringify(values) },
+        token,
       );
       toast.success(`「${post.title}」を投稿しました`);
       router.push(`/posts/${post.id}`); // 投稿記事の詳細ページに移動

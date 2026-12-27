@@ -1,6 +1,6 @@
 // このファイルを更新したら...
 // 0. `npm run dev` や `npx prisma studio` を停止
-// 1. dev.db を削除
+// 1. Supabase の SQL Editor でテーブルを削除 (第10回 4.4)
 // 2. npx prisma db push
 // 3. npx prisma generate
 // 4. npx prisma db seed
@@ -11,7 +11,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // 投稿記事テーブル

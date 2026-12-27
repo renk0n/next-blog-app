@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import type { Category } from "@/generated/prisma/client";
@@ -31,6 +32,10 @@ const toErrorResponse = (error: unknown, fallback: string) => {
 
 // [PUT] /api/admin/categories/[id] カテゴリの名前を変更
 export const PUT = async (req: NextRequest, routeParams: RouteParams) => {
+  // ログイン済みのユーザ (管理者) からのリクエストか確認
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const { id } = await routeParams.params;
     const parsed = categorySchema.safeParse(await req.json());
@@ -53,6 +58,10 @@ export const PUT = async (req: NextRequest, routeParams: RouteParams) => {
 
 // [DELETE] /api/admin/categories/[id] カテゴリを削除
 export const DELETE = async (req: NextRequest, routeParams: RouteParams) => {
+  // ログイン済みのユーザ (管理者) からのリクエストか確認
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const { id } = await routeParams.params;
     const category: Category = await prisma.category.delete({ where: { id } });

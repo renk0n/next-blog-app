@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { useApiData } from "@/app/_hooks/useApiData";
+import { useAuth } from "@/app/_hooks/useAuth";
 import type { CategoryListItem } from "@/app/_types/Category";
 import { requestApi, toErrorMessage } from "@/app/_lib/apiClient";
 import AdminPageHeader from "@/app/_components/admin/AdminPageHeader";
@@ -16,6 +17,8 @@ import Loading from "@/app/_components/Loading";
 
 // カテゴリの編集・削除 /admin/categories/[id]
 const Page: React.FC = () => {
+  // 管理用 API に送るアクセストークン (ログイン時に Supabase が発行した JWT)
+  const { token } = useAuth();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const result = useApiData<CategoryListItem[]>("/api/categories");
@@ -27,10 +30,14 @@ const Page: React.FC = () => {
 
   const handleUpdate = async (name: string): Promise<boolean> => {
     try {
-      await requestApi(apiUrl, {
-        method: "PUT",
-        body: JSON.stringify({ name }),
-      });
+      await requestApi(
+        apiUrl,
+        {
+          method: "PUT",
+          body: JSON.stringify({ name }),
+        },
+        token,
+      );
       toast.success(`カテゴリの名前を「${name}」に変更しました`);
       router.push("/admin/categories");
       return true;
@@ -43,7 +50,7 @@ const Page: React.FC = () => {
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await requestApi(apiUrl, { method: "DELETE" });
+      await requestApi(apiUrl, { method: "DELETE" }, token);
       toast.success(`カテゴリ「${category?.name}」を削除しました`);
       router.replace("/admin/categories");
     } catch (error) {

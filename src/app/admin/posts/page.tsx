@@ -13,6 +13,7 @@ import {
   faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import { useApiData } from "@/app/_hooks/useApiData";
+import { useAuth } from "@/app/_hooks/useAuth";
 import type { PostListItem } from "@/app/_types/PostApi";
 import type { Category } from "@/app/_types/Category";
 import { requestApi, toErrorMessage } from "@/app/_lib/apiClient";
@@ -47,6 +48,8 @@ const NONE = "__none__";
 
 // 投稿記事の一覧 /admin/posts
 const Page: React.FC = () => {
+  // 管理用 API に送るアクセストークン (ログイン時に Supabase が発行した JWT)
+  const { token } = useAuth();
   const result = useApiData<PostListItem[]>("/api/posts");
   const categoriesResult = useApiData<Category[]>("/api/categories");
 
@@ -84,9 +87,13 @@ const Page: React.FC = () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
     try {
-      await requestApi(`/api/admin/posts/${deleteTarget.id}`, {
-        method: "DELETE",
-      });
+      await requestApi(
+        `/api/admin/posts/${deleteTarget.id}`,
+        {
+          method: "DELETE",
+        },
+        token,
+      );
       setDeletedIds((ids) => [...ids, deleteTarget.id]);
       toast.success(`「${deleteTarget.title}」を削除しました`);
       setDeleteTarget(null);

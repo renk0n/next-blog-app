@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import { useApiData } from "@/app/_hooks/useApiData";
+import { useAuth } from "@/app/_hooks/useAuth";
 import type { Category } from "@/app/_types/Category";
 import { requestApi, toErrorMessage } from "@/app/_lib/apiClient";
 import AdminPageHeader from "@/app/_components/admin/AdminPageHeader";
@@ -15,15 +16,21 @@ import Loading from "@/app/_components/Loading";
 
 // カテゴリの新規作成 /admin/categories/new
 const Page: React.FC = () => {
+  // 管理用 API に送るアクセストークン (ログイン時に Supabase が発行した JWT)
+  const { token } = useAuth();
   const router = useRouter();
   const result = useApiData<Category[]>("/api/categories");
 
   const handleCreate = async (name: string): Promise<boolean> => {
     try {
-      await requestApi("/api/admin/categories", {
-        method: "POST",
-        body: JSON.stringify({ name }),
-      });
+      await requestApi(
+        "/api/admin/categories",
+        {
+          method: "POST",
+          body: JSON.stringify({ name }),
+        },
+        token,
+      );
       toast.success(`カテゴリ「${name}」を作成しました`);
       router.push("/admin/categories");
       return true;

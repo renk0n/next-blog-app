@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { NextResponse, NextRequest } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import type { Category } from "@/generated/prisma/client";
@@ -6,6 +7,10 @@ import { categorySchema } from "@/app/_lib/categorySchema";
 
 // [POST] /api/admin/categories カテゴリを追加
 export const POST = async (req: NextRequest) => {
+  // ログイン済みのユーザ (管理者) からのリクエストか確認
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const parsed = categorySchema.safeParse(await req.json());
     if (!parsed.success) {
